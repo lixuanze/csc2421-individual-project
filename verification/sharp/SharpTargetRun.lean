@@ -63,7 +63,7 @@ theorem scores_sum (J T : ℕ) (H : ℕ → ℕ) (a n : ℕ) (f : ℕ → ℝ)
 def Learns (master : ℕ → (ℕ → E) → ℕ → E) (u : E) : Prop :=
   ∀ (v : ℕ → E) (N a r : ℕ), 0 < r → a+r ≤ N → (∀ t < N, ‖v t‖ ≤ 1) →
     (∑ t ∈ range r, ⟪v (a+t), master N v (a+t) - u⟫_ℝ) ≤
-      7*Real.log (2*N)*Real.sqrt r
+      56*Real.log (2*N)*Real.sqrt r
 
 /-- Run the normalized learner on its actual subsequence. Both the chosen predictions and
 the selected targets on the physical window are computed here. -/
@@ -73,7 +73,7 @@ theorem routed_regret {J T a n : ℕ} (hT : 0 < T) (H : ℕ → ℕ) (h : ℕ �
     let s := pool J T H e k
     let U := (range n).filter (fun i ↦ a+i ∈ s)
     scores J T H a n (fun j ↦ ⟪h j, target master J T H h j - u⟫_ℝ) e k ≤
-      7*Real.log (2*s.card)*(scale T k*Real.sqrt U.card) := by
+      56*Real.log (2*s.card)*(scale T k*Real.sqrt U.card) := by
   intro s U
   let τ := scale T k
   have hτ : 0 < τ := by dsimp [τ, scale]; positivity
@@ -125,7 +125,7 @@ theorem score_bound {J T a n : ℕ} (hT : 0 < T) (hend : a+n ≤ J)
     let H := adjacent (weight blocks w)
     let G := fun j ↦ ∑ i ∈ blocks j, (w i:ℝ)^2
     scores J T H a n (fun j ↦ ⟪h j, target master J T H h j-u⟫_ℝ) e k ≤
-      42*Real.sqrt (SharpBinRate.binCoefficient T k)*
+      336*Real.sqrt (SharpBinRate.binCoefficient T k)*
         Real.sqrt (SharpAssembly.classEnergy G (fun j ↦ decide (j%2=1)) (fun j ↦ bin T (H j)) a n e k) := by
   intro H G
   let s := pool J T H e k
@@ -155,7 +155,7 @@ theorem score_bound {J T a n : ℕ} (hT : 0 < T) (hend : a+n ≤ J)
   · have he : pool J T H e k = ∅ := card_eq_zero.mp hsc
     simp [scores, he]; positivity
   have localBound := SharpClassScores.class_score U (fun i ↦ blocks (a+i)) (fun i ↦ (w i:ℝ))
-    (fun i ↦ (H (a+i):ℝ)) (N:=s.card) (k:=k) (F:=F) (d:=d) (τ:=τ) (C:=7) (score:=score)
+    (fun i ↦ (H (a+i):ℝ)) (N:=s.card) (k:=k) (F:=F) (d:=d) (τ:=τ) (C:=56) (score:=score)
     (Nat.pos_of_ne_zero hsc) (pool_card hT H e k (fun j hj ↦ (hH j hj).1) hmass)
     (by dsimp [F]; positivity) hd (by dsimp [τ,scale]; positivity) (by norm_num) (fun i ↦ Nat.cast_nonneg _)
     (by intro j _; simp [H,adjacent, weight, Nat.add_assoc])

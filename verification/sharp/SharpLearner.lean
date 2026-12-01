@@ -1,8 +1,10 @@
 import SharpSpecialist
+import SharpDyadicCover
+import Mathlib.Data.Nat.Log
 import Mathlib.Analysis.InnerProductSpace.Projection
 import Mathlib.Analysis.Convex.Combination
 
-/-! An explicit finite-horizon interval specialist pool for Lemma I.1.
+/-! An explicit finite-horizon dyadic specialist pool for Lemma I.1.
 Time is zero-based. An expert indexed by (a,b) is active at both endpoints.
 -/
 
@@ -94,9 +96,95 @@ private theorem iter_regret (v : ℕ → E) (a r : ℕ) (hr : 0 < r)
 
 private abbrev Idx := ℕ × ℕ
 
-private def pool (N : ℕ) := ((range N) ×ˢ (range N)).filter (fun i : Idx ↦ i.1 ≤ i.2)
-private def active (N t : ℕ) := (pool N).filter (fun i : Idx ↦ i.1 ≤ t ∧ t ≤ i.2)
+private def dyadicIdx (k j : ℕ) : Idx := (j * 2^k, (j+1) * 2^k - 1)
+
+/-- The dyadic cells wholly contained in the local horizon, with inclusive endpoints. -/
+def pool (N : ℕ) : Finset (ℕ × ℕ) :=
+  (range (Nat.log 2 N + 1)).biUnion fun k ↦ (range (N / 2^k)).image (dyadicIdx k)
+
+/-- At each scale only the cell containing the current prediction can be active. -/
+def active (N t : ℕ) : Finset (ℕ × ℕ) :=
+  ((range (Nat.log 2 N + 1)).image fun k ↦ dyadicIdx k (t / 2^k)).filter (fun i ↦ i.2 < N)
+
 private def length (i : Idx) := i.2 + 1 - i.1
+
+private theorem pool_spec {i : Idx} {N : ℕ} :
+    i ∈ pool N ↔ i.1 < N ∧ i.2 < N ∧ i.1 ≤ i.2 ∧
+      SharpDyadicCover.IsDyadic i.1 (length i) := by
+  constructor
+  · intro h
+    obtain ⟨k, _, hcell⟩ := mem_biUnion.mp h
+    obtain ⟨j, hj, rfl⟩ := mem_image.mp hcell
+    have hp : 0 < 2^k := Nat.two_pow_pos _
+    have hj' : (j+1)*2^k ≤ N := (Nat.le_div_iff_mul_le hp).mp (mem_range.mp hj)
+    have hr : (j+1)*2^k = j*2^k + 2^k := Nat.succ_mul _ _
+    have hlen : length (dyadicIdx k j) = 2^k := by simp only [length, dyadicIdx, hr]; omega
+    rw [hlen]
+    refine ⟨?_, ?_, ?_, k, rfl, ?_⟩
+    · simp only [dyadicIdx]; omega
+    · simp only [dyadicIdx]; omega
+    · simp only [dyadicIdx]; omega
+    · exact dvd_mul_left _ _
+  · rintro ⟨_, hb, hab, k, hk, hd⟩
+    have hp : 0 < 2^k := Nat.two_pow_pos _
+    rw [hk] at hd
+    obtain ⟨j, hj⟩ := hd
+    have ha : i.1 = j*2^k := by simpa [Nat.mul_comm] using hj
+    have hsum : i.2+1 = i.1 + 2^k := by simp only [length] at hk; omega
+    have hstop : (j+1)*2^k = i.2+1 := by rw [Nat.succ_mul, ← ha, ← hsum]
+    apply mem_biUnion.mpr
+    refine ⟨k, mem_range.mpr (Nat.lt_succ_of_le (Nat.le_log_of_pow_le (by decide) (by omega))), ?_⟩
+    refine mem_image.mpr ⟨j, mem_range.mpr ((Nat.le_div_iff_mul_le hp).mpr (show (j+1)*2^k ≤ N by omega)), ?_⟩
+    apply Prod.ext
+    · exact ha.symm
+    · simp [dyadicIdx, hstop]
+
+private theorem active_spec {i : Idx} {N t : ℕ} :
+    i ∈ active N t ↔ i ∈ pool N ∧ i.1 ≤ t ∧ t ≤ i.2 := by
+  constructor
+  · rintro hi
+    obtain ⟨hi, hb⟩ := mem_filter.mp hi
+    obtain ⟨k, hk, rfl⟩ := mem_image.mp hi
+    let p := 2^k
+    have hp : 0 < p := Nat.two_pow_pos _
+    have hlo : (t/p)*p ≤ t := Nat.div_mul_le_self _ _
+    have hhi : t < (t/p+1)*p := (Nat.div_lt_iff_lt_mul hp).mp (Nat.lt_succ_self _)
+    change (t/p+1)*p-1 < N at hb
+    refine ⟨mem_biUnion.mpr ⟨k,hk, mem_image.mpr ⟨t/p,?_,rfl⟩⟩, hlo, ?_⟩
+    · exact mem_range.mpr ((Nat.le_div_iff_mul_le hp).mpr (show (t/p+1)*p ≤ N by omega))
+    · change t ≤ (t/p+1)*p-1
+      omega
+  · rintro ⟨hi, ha, hb⟩
+    have he := (pool_spec.mp hi).2.1
+    obtain ⟨k, hk, hg⟩ := mem_biUnion.mp hi
+    obtain ⟨j, _, rfl⟩ := mem_image.mp hg
+    have hp : 0 < 2^k := Nat.two_pow_pos _
+    change j*2^k ≤ t at ha
+    change t ≤ (j+1)*2^k-1 at hb
+    have hpos : 0 < (j+1)*2^k := Nat.mul_pos (by omega) hp
+    have hq1 : j ≤ t/2^k := (Nat.le_div_iff_mul_le hp).mpr ha
+    have hq2 : t/2^k < j+1 := (Nat.div_lt_iff_lt_mul hp).mpr (by omega)
+    exact mem_filter.mpr ⟨mem_image.mpr ⟨k, hk, by rw [show t/2^k=j by omega]⟩, he⟩
+
+/-- Allocation count for the dyadic specialist pool, including horizons that are not powers of two. -/
+theorem pool_card_le (N : ℕ) : (pool N).card ≤ 2*N := by
+  have hsum (h : ℕ) : (∑ k ∈ range h, N / 2^k) + 2*(N/2^h) ≤ 2*N := by
+    induction h with
+    | zero => simp
+    | succ h ih =>
+      rw [sum_range_succ, pow_succ, ← Nat.div_div_eq_div_mul]
+      omega
+  calc
+    (pool N).card ≤ ∑ k ∈ range (Nat.log 2 N + 1), ((range (N/2^k)).image (dyadicIdx k)).card :=
+      card_biUnion_le
+    _ ≤ ∑ k ∈ range (Nat.log 2 N + 1), N/2^k :=
+      sum_le_sum fun k _ ↦ (card_image_le.trans_eq (card_range _))
+    _ ≤ 2*N := by have := hsum (Nat.log 2 N + 1); omega
+
+/-- One active specialist per dyadic scale is sufficient. -/
+theorem active_card_le (N t : ℕ) : (active N t).card ≤ Nat.log 2 N + 1 := by
+  exact (card_filter_le _ _).trans (card_image_le.trans_eq (card_range _))
+
 private def rate (i : Idx) : ℝ := 1 / (2 * Real.sqrt (length i))
 private def expert (v : ℕ → E) (t : ℕ) (i : Idx) :=
   iter d v i.1 (1 / Real.sqrt (length i)) (t-i.1)
@@ -115,19 +203,14 @@ private def weights (N : ℕ) (v : ℕ → E) : ℕ → Idx → ℝ
 /-- Prediction of the active interval experts before receiving the round's gradient. -/
 def prediction (N : ℕ) (v : ℕ → E) (t : ℕ) : E := mix d N t v (weights d N v t)
 
-private theorem pool_spec {i : Idx} {N : ℕ} :
-    i ∈ pool N ↔ i.1 < N ∧ i.2 < N ∧ i.1 ≤ i.2 := by
-  simp [pool, and_assoc]
-
-private theorem active_spec {i : Idx} {N t : ℕ} :
-    i ∈ active N t ↔ i ∈ pool N ∧ i.1 ≤ t ∧ t ≤ i.2 := by simp [active]
-
 private theorem active_nonempty {N t : ℕ} (ht : t < N) : (active N t).Nonempty :=
-  ⟨(t,t), active_spec.mpr ⟨pool_spec.mpr ⟨ht, ht, le_rfl⟩, le_rfl, le_rfl⟩⟩
+  by
+  have hlen : length (t,t) = 1 := by dsimp [length]; omega
+  exact ⟨(t,t), active_spec.mpr ⟨pool_spec.mpr ⟨ht, ht, le_rfl, hlen ▸ SharpDyadicCover.unit_dyadic t⟩, le_rfl, le_rfl⟩⟩
 
 private theorem rate_bounds {i : Idx} {N : ℕ} (hi : i ∈ pool N) :
     0 < rate i ∧ rate i ≤ 1/2 := by
-  have h := (pool_spec.mp hi).2.2
+  have h := (pool_spec.mp hi).2.2.1
   have hlen : 1 ≤ length i := by dsimp [length]; omega
   have hroot : (1:ℝ) ≤ Real.sqrt (length i) := by
     simpa using Real.sqrt_le_sqrt (show (1:ℝ) ≤ length i by exact_mod_cast hlen)
@@ -195,7 +278,7 @@ private theorem mass {N t : ℕ} (ht : t ≤ N) (hN : 0 < N) (v : ℕ → E)
     let q := weights d N v t
     let S := active N t
     let loss := fun i ↦ ⟪v t, expert d v t i⟫
-    have hsub : S ⊆ pool N := filter_subset _ _
+    have hsub : S ⊆ pool N := fun _ h ↦ (active_spec.mp h).1
     have hpos := active_den (show t < N by omega) q
       (weight_pos d (show t ≤ N by omega) hN v (fun j hj ↦ hv j (by omega)))
     have hm := SharpSpecialist.active_mass S q rate loss hpos.ne'
@@ -242,14 +325,17 @@ theorem prediction_causal (N t : ℕ) (v w : ℕ → E) (h : ∀ i < t, v i = w 
 
 /-- Lemma I.1 for the actual pool, projected experts, weights, and predictions.
 Only the algorithm's primitive input conditions are assumed. -/
-theorem stream_interval (v : ℕ → E) {N a r : ℕ} (hr : 0 < r) (hend : a+r ≤ N)
-    (hv : ∀ t < N, ‖v t‖ ≤ 1) {u : E} (hu : u ∈ d.X) :
+theorem stream_dyadic (v : ℕ → E) {N a r : ℕ} (hr : 0 < r) (hend : a+r ≤ N)
+    (haligned : SharpDyadicCover.IsDyadic a r) (hv : ∀ t < N, ‖v t‖ ≤ 1) {u : E} (hu : u ∈ d.X) :
     (∑ k ∈ range r, ⟪v (a+k), prediction d N v (a+k)-u⟫) ≤
       7 * Real.log (2*N) * Real.sqrt r := by
   let i : Idx := (a, a+r-1)
   have hN : 0 < N := by omega
-  have hp : i ∈ pool N := pool_spec.mpr (by dsimp [i]; omega)
   have hlen : length i = r := by dsimp [length, i]; omega
+  have hp : i ∈ pool N := by
+    apply pool_spec.mpr
+    rw [hlen]
+    exact ⟨by dsimp [i]; omega, by dsimp [i]; omega, by dsimp [i]; omega, haligned⟩
   have ha (k : ℕ) (hk : k < r) : i ∈ active N (a+k) := by
     apply active_spec.mpr
     exact ⟨hp, by simp [i], by dsimp [i]; omega⟩
@@ -282,8 +368,10 @@ theorem stream_interval (v : ℕ → E) {N a r : ℕ} (hr : 0 < r) (hend : a+r �
   have hstop : q r ≤ 1 := SharpSpecialist.individual_weight_le_one (pool N) hp _
     hweight (mass d hend hN v (fun j hj ↦ hv j (by omega)))
   have hcount : (pool N).card ≤ N^2 := by
-    simpa [pow_two] using (card_le_card (filter_subset (fun j : Idx ↦ j.1 ≤ j.2)
-      ((range N) ×ˢ (range N))))
+    have hsub : pool N ⊆ (range N) ×ˢ (range N) := by
+      intro j hj
+      exact mem_product.mpr ⟨mem_range.mpr (pool_spec.mp hj).1, mem_range.mpr (pool_spec.mp hj).2.1⟩
+    simpa [pow_two] using card_le_card hsub
   have hM : 0 < (pool N).card := card_pos.mpr ⟨i, hp⟩
   have hs := SharpSpecialist.interval_regret hN hr ((pool N).card:ℝ)
     (by exact_mod_cast hM) (by exact_mod_cast hcount) q e expertScore hstart hstop he hstep hexp
@@ -294,6 +382,20 @@ theorem stream_interval (v : ℕ → E) {N a r : ℕ} (hr : 0 < r) (hend : a+r �
   rw [← inner_add_right]
   congr 1
   abel
+
+/-- The actual dyadic predictions obey the same order of regret on every local window. -/
+theorem stream_interval (v : ℕ → E) {N a r : ℕ} (hr : 0 < r) (hend : a+r ≤ N)
+    (hv : ∀ t < N, ‖v t‖ ≤ 1) {u : E} (hu : u ∈ d.X) :
+    (∑ k ∈ range r, ⟪v (a+k), prediction d N v (a+k)-u⟫) ≤
+      56 * Real.log (2*N) * Real.sqrt r := by
+  have hN : (1 : ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
+  have hlog : 0 ≤ Real.log (2*N) := Real.log_nonneg (by linarith)
+  have h := SharpDyadicCover.interval_transfer (a := a) hr
+    (fun t ↦ ⟪v t, prediction d N v t-u⟫) (K := 7*Real.log (2*N))
+    (by positivity) (fun s n _ hsn hn hd ↦ stream_dyadic d v hn (hsn.trans hend) hd hv hu)
+  calc
+    _ ≤ (8*(7*Real.log (2*N)))*Real.sqrt r := h
+    _ = _ := by ring
 
 end
 end CSC2421.SharpLearner

@@ -9,6 +9,27 @@ I started with a question about memory. If today's loss depends only on today's 
 - **Start on a given day.** The learner can wait through expensive transitions and use the gradients collected during that time to decide how far to move. The fees divide the interval into blocks. If their lengths are $L_1,\ldots,L_k$, the best possible worst-case regret against one fixed decision is of order $DG\sqrt{\sum_j L_j^2}$. Here $D$ is the diameter of the decision set and $G$ bounds the gradient norm. Algorithm 1 attains this rate as fees arrive. Two seven-day schedules with the same total fee give different regret scales. [Round 05](rounds/round_05/README.md)
 - **Start once and score every interval.** Now the learner knows the fees for the whole run in advance, and still sees losses only after acting. Compare its regret on each interval with the guarantee it could obtain by starting fresh there. Algorithm 3 guarantees a factor of $O(T^{1/5})$ on every interval. For every $T\ge 64$, some announced schedule forces any randomized learner to incur a factor of at least $T^{1/5}/52$ on one interval. [Theorem 4.1 and its Lean proof](verification/sharp/README.md) · [Earlier Algorithm 2 bound](rounds/round_07/README.md)
 
+## Run the dyadic version of Algorithm 3
+
+With $J$ groups, the dyadic learner uses fewer than $2J$ expert states and at most $J(1+\lfloor\log_2 J\rfloor)$ expert updates. The fee schedule is known at the start. The learner requests a gradient only after it chooses the current decision. [Python implementation](algorithm3.py) · [Lean proof, setup and source map](verification/sharp/README.md)
+
+From the repository root, with Python 3 and NumPy installed, the example below starts with 30% in stocks. A zero fee permits a move on every round. The loss gradient is $-1$ at every decision, so each observation favors a larger stock allocation.
+
+```python
+import numpy as np
+from algorithm3 import run_dyadic
+
+def observe(t, allocation):
+    print(t + 1, round(float(allocation[0]), 3))
+    return np.array([-1.0])
+
+stats = run_dyadic(fees=[0.0] * 7, start=[0.30], diameter=1.0, gradient_bound=1.0,
+                   project=lambda y: np.clip(y, 0.0, 1.0), observe=observe)
+print(stats)
+```
+
+For a different feasible set, pass a feasible starting point, its diameter, and its Euclidean projection. In Python, `fees[t]` is the per-unit fee between zero-based rounds `t` and `t+1`. `observe(t, x)` receives the decision in the original units and returns a supporting subgradient there. The implementation uses floating-point arithmetic. Run `python -m unittest test_algorithm3` for the numerical checks, or `bash verification/sharp/check-sharp.sh /path/to/mathlib4` for the exact Lean statements.
+
 ## How the project developed
 
 | Date (2026, Toronto time) | What we worked on |
