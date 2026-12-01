@@ -1,5 +1,9 @@
 # Round 10. Which parts of the proofs did Lean check?
 
+[Read the 4 project chat exchanges](CHAT.md)
+
+**Round timeline.** On November 26, the Lean checks progressed from individual inequalities to the scalar movement and memory theorems. Later builds checked components of the matching bounds and the fifth-root result. On November 30, we summarized that scope in the introduction.
+
 **Research command.** Check the scalar interval theorem and its consequence for memory losses in Lean. For the matching bounds and the fifth-root result, identify which steps Lean proves and which steps the paper supplies.
 
 **The scalar result.** Given an announced sequence of movement fees and bounded scalar scores, Lean constructs one learner and proves its regret bound on every interval. For the memory application, the learner knows in advance which past actions each loss can use. Under the stated convexity and Lipschitz assumptions, Lean proves the regret bound for every cut on the same run. The separate argument for grouping streams takes Jacobsen et al.'s movement bound (Theorem 4.2) as a hypothesis. [Theorem-to-declaration map](../../verification/README.md)

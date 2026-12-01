@@ -1,5 +1,9 @@
 # Round 01. Can a regret guarantee depend only on memory inside the interval?
 
+[Read the 6 project chat exchanges](CHAT.md)
+
+**Round timeline.** On October 11–12, we considered small-loss regret with one-step memory and compared candidate problems. On October 26–27, the literature and proof review led to a four-page proposal on interval-local memory. We revisited its benchmark on November 23 and 25.
+
 **Research command.** Start with online convex optimization with memory. Define what the learner knows, how each interval is scored, and which term in the existing bound we want to improve.
 
 The original proposal starts with a scalar action $x_t\in[-1,1]$. The learner knows in advance which rounds use memory and sees each loss after choosing its action. A round with memory $m$ can use any of the preceding $m$ actions together with the current action. On an interval $I$, we compare the learner's actual losses with the losses of the best constant action in hindsight. We score every interval on the same run.

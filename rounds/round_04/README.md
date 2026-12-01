@@ -1,5 +1,9 @@
 # Round 04. Charge for future exposure
 
+[Read the 2 project chat exchanges](CHAT.md)
+
+**Round timeline.** Later on November 26, we added a charge for actions that future losses reuse. The first argument covered memoryless intervals. The interval-local movement theorem extended the comparison to every interval that afternoon.
+
 **Research command.** Use the declared memory schedule to identify which actions can affect a loss after the interval. Prove a bound that competes with the best cut on the same run and charges for those actions.
 
 For $I=[a,b]$, let $E(I)$ contain each $t\in I$ whose action lies in a declared memory window ending after $b$. Let $h_t$ be a supporting slope of the diagonal loss $u\mapsto f_t(u,\ldots,u)$ at the action the learner played. These slopes can be computed after feedback.

@@ -1,5 +1,9 @@
 # Round 03. Can we take the best cut on each interval?
 
+[Read the 2 project chat exchanges](CHAT.md)
+
+**Round timeline.** On November 26, we asked whether one learner could compete with the best cut rule on every interval. The same day, a two-rule construction showed why that benchmark can be too small.
+
 **Research command.** Give the learner two cut rules before play. After play, score each interval against whichever rule gives the smaller bound. Test whether one sequence of actions can match that benchmark up to logarithmic factors.
 
 A cut splits the schedule before a round. The working benchmark $Q_F(I)$ for a set of cuts $F$ accounts for the movement weights it keeps, the memory costs of cuts inside $I$, and the history entering $I$. On a memoryless interval the internal cut cost is zero. This lets one rule cut aggressively on a short interval and another keep almost every transition on the full run.

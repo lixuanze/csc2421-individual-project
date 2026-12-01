@@ -1,5 +1,9 @@
 # Round 07. Score one trading history on every interval
 
+[Read the 4 project chat exchanges](CHAT.md)
+
+**Round timeline.** On November 26, we moved from a hard family of schedules to an upper bound for every announced schedule. The November 29–30 discussion used overlapping portfolio windows to explain what the multiplier measures.
+
 **Research command.** Run the learner once. For every interval, compare its regret on those days with the guarantee a learner could obtain by starting fresh on the first day of that interval.
 
 An overlapping pair of windows shares the same trades. Each window has its own best fixed allocation in hindsight and its own fresh-start minimax benchmark. A two-day window charges the full fee for the move between its days. That can make an immediate rebalance look costly on the pair even if staying put would lose money over the next hundred days.

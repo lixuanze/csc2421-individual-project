@@ -1,5 +1,9 @@
 # Round 08. When does one run do better than the fifth root?
 
+[Read the 4 project chat exchanges](CHAT.md)
+
+**Round timeline.** On the evening of November 26, the schedule-sensitive refinement counted expensive block boundaries. The constant-fee example then led to a change in the policy. On November 30, we revisited the cheap-boundary example for the talk.
+
 **Research command.** Revisit the upper bound using the actual fees for moving between consecutive blocks. Check whether it improves on schedules with cheap trades and whether it still gives the worst-case fifth-root rate.
 
 Two long blocks can have an expensive fee every day inside them and a free trade between them. The length of a block alone tells us very little about the price of that trade. Algorithm 2 can use the announced fees to decide where to move.

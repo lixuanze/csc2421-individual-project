@@ -1,5 +1,9 @@
 # Round 06. Let the comparison allocation move
 
+[Read the 2 project chat exchanges](CHAT.md)
+
+**Round timeline.** The November 26 movement-cost analysis also covered a comparator with a known path budget. On November 30, we revised the manuscript to explain the budget and the cost charged to a skipped block.
+
 **Research command.** Give the comparison portfolio a known travel budget. Determine how that changes the regret a learner can guarantee from a declared starting day.
 
 The budget $P$ bounds the total distance between successive comparison allocations in the interval. Suppose the decision is the stock fraction in $[0,1]$. Moving from 30% to 70% stocks uses 0.4 units of budget. Returning to 30% uses another 0.4. At $P=0$ the comparison allocation stays fixed. The learner still pays the announced fee for each unit it moves.

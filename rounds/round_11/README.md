@@ -1,6 +1,10 @@
 # Round 11. Explain the results with one portfolio
 
-**Research command.** Revise the manuscript and slides so a reader can distinguish the proposed trade, the action the algorithm takes, and the portfolio used to score it. Use the same example to explain both algorithms and the comparison to prior work.
+[Read the 6 project chat exchanges](CHAT.md)
+
+**Round timeline.** We drafted the first report on November 24 and reorganized it around the matching bounds on November 26. On November 29–30, we developed the portfolio slides and speaking notes. On November 30, we also revised the abstract and introduction.
+
+**Research command.** Distinguish the proposed trade, the action the algorithm takes, and the portfolio used to score it. Use the same example to explain both algorithms and the comparison to prior work.
 
 Suppose I hold 30% in stocks. My model suggests 70%. I decide how much to trade before seeing today's returns. If stocks return 3% and bonds return 1%, my unchanged allocation earns 1.60%. For this day the best fixed allocation in hindsight was 100% in stocks. My gap is 1.40 percentage points. The 70% target was my model's suggestion before I knew the returns.
 

@@ -1,5 +1,9 @@
 # Round 05. How the order of the fees changes regret
 
+[Read the 2 project chat exchanges](CHAT.md)
+
+**Round timeline.** On November 26, we derived matching bounds for a given fee schedule and starting day. On November 29, we worked through two seven-day schedules to explain the result in the presentation.
+
 **Research command.** Fix the starting day. Find a trading rule that uses each fee as it arrives, and prove how well any learner could do on that same schedule.
 
 Algorithm 1 holds one allocation throughout a block. After each day, it compares the fee for the next move with $G$ times the number of days spent in the block, where $G$ bounds the gradient norm. If the fee falls strictly below that threshold, the block ends. The learner sums its gradients, takes a projected gradient step, and starts the next block at the new allocation. The price determines when to move. The observed gradients guide the move.

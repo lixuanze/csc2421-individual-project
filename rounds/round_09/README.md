@@ -1,5 +1,9 @@
 # Round 09. When must the next fee be announced?
 
+[Read the 2 project chat exchanges](CHAT.md)
+
+**Round timeline.** The November 26 analysis compared learning the next fee before and after the current decision. On November 30, we revised the introduction to explain the difference between those two protocols.
+
 **Research command.** Keep the scalar loss model fixed and change one detail. Reveal the fee for the move from today to tomorrow before today's decision in one experiment, and after today's decision in the other. Prove what each timing allows.
 
 Imagine that moving is free and the losses favor the right endpoint. If I keep waiting, my loss accumulates on that cheap interval. If I go right, the next loss can favor the left endpoint just when moving becomes expensive. With the later announcement, my current action has already been chosen when I learn what it will cost to leave.

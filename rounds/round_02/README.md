@@ -1,5 +1,9 @@
 # Round 02. Why later losses matter to a memoryless interval
 
+[Read the 4 project chat exchanges](CHAT.md)
+
+**Round timeline.** The first counterexample appeared on November 23. We wrote out the argument on November 24. On November 25, we found positive results for structured schedules and revised the contribution after checking prior work.
+
 **Research command.** Test the proposal on a fixed sequence where an action looks good today and becomes costly when it is used again. If the proposed bound fails, identify a condition under which the square-root guarantee survives.
 
 Take $K$ blocks of $2m$ rounds. In the first half of each block, choosing $x$ costs $(1-x)/4$. In the second half, a loss looks back exactly $m$ rounds and charges $(1+x)/2$ for that same action. The best constant for each first half is $+1$. The best constant for the full run is $-1$.
