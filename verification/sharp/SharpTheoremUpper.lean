@@ -18,7 +18,7 @@ def universalConstant : ℝ := SharpUpper.upperConstant * (4*Real.sqrt 3)
 theorem constant_pos : 0 < universalConstant :=
   mul_pos SharpUpper.upperConstant_pos (by positivity)
 
-private theorem comparison (d : SharpRescale.RawDomain E) (hdiam : d.diameter=Metric.diam d.X)
+theorem comparison (d : SharpRescale.RawDomain E) (hdiam : d.diameter=Metric.diam d.X)
     {T a b : ℕ} (hb : b≤T) {G : ℝ} (hG : 0<G) (p : ℕ → ℝ) (hp : ∀ t, 0≤p t) :
     d.diameter*G*Real.sqrt (SharpRescale.rawEnergy T a b G p) ≤
       (4*Real.sqrt 3)*benchmark d.X G a b p := by

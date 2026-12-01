@@ -25,7 +25,7 @@ common = {p.stem: p for p in src.parent.glob("*.lean")}
 files = {**common, **local}
 # This project directory also contains earlier, independent verifications.
 # Select the supplement modules and their local dependencies.
-roots = [name for name in local if name.startswith(("Sharp", "VarCap"))]
+roots = [name for name in local if name.startswith(("Sharp", "VarCap", "AlgoTwo"))]
 needed = set()
 while roots:
     name = roots.pop()
@@ -41,7 +41,7 @@ audited = []
 for name, path in sorted(files.items()):
     source = path.read_text()
     imports[name] = names.intersection(re.findall(r"^import\s+(\w+)", source, re.M))
-    if name.startswith(("Sharp", "VarCap")):
+    if name.startswith(("Sharp", "VarCap", "AlgoTwo")):
         # Each supplement module has a single namespace. Audit each explicitly named
         # public theorem, as well as the transitive axioms Lean reports for its proof.
         namespace, = re.findall(r"^namespace\s+([\w.]+)\s*$", source, re.M)

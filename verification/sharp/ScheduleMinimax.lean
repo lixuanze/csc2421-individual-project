@@ -388,3 +388,9 @@ theorem signAverage_abs_lower (w : List ℝ) :
 #print axioms signAverage_abs_lower
 
 end CSC2421.ScheduleMinimax
+
+/- Compatibility with the original schedule-sensitive verification suite. -/
+namespace MovementRegret.ScheduleMinimax
+export CSC2421.ScheduleMinimax (
+  forward_suffix_covered)
+end MovementRegret.ScheduleMinimax

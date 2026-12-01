@@ -78,7 +78,7 @@ python3 rounds/round_05/check_example.py
 
 Each row gives the block lengths followed by the sum of their squares. Both schedules cost 21 in total per unit if one moves one unit at every transition. The first allows a free move into day 3, the second into day 5. With $D=G=1$, the theorem uses the square root of the last number as the regret scale.
 
-## Check Theorem 4.1, Lemma B.1, and Corollary G.1 in Lean
+## Check Algorithm 2, Theorem 4.1, Lemma B.1, and Corollary G.1 in Lean
 
 From the repository root, with Lean 4.19.0 and a built mathlib checkout at `c44e0c8ee63ca166450922a373c7409c5d26b00b`, run
 
@@ -88,4 +88,6 @@ bash verification/sharp/check-sharp.sh /path/to/mathlib4
 
 The [Lemma B.1 proof](verification/sharp/SharpLemmaB1.lean) allows the announced gradient cap to change each round. It bounds the sum of linear regret and outgoing movement fees on every interval of one run.
 
-The last line should read `PASS: 72 modules; 305 public supplement theorems.` The [setup and model correspondence](verification/sharp/README.md) gives the commands for a fresh installation and matches the paper's assumptions to the Lean definitions. The [earlier proof guide](verification/README.md) covers the other results and the original Algorithm 2.
+The [Algorithm 2 proof](verification/sharp/SharpAlgorithmTwo.lean) follows one run from the announced fees to regret on every interval. It proves both fee-dependent bounds, including the cost of trades made inside each window, and the resulting fifth-root guarantee with its logarithmic factor.
+
+The last line should read `PASS: 93 modules; 363 public supplement theorems.` The [setup and model correspondence](verification/sharp/README.md) gives the commands for a fresh installation and matches the paper's assumptions to the Lean definitions. The [earlier proof guide](verification/README.md) covers the other results and the original Algorithm 2.

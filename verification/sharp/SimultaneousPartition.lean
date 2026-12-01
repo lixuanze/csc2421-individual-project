@@ -188,3 +188,18 @@ theorem sourceBlock_disjoint {T t s : ℕ} {G : ℝ} {price : ℕ → ℝ}
   omega
 
 end CSC2421.SimultaneousPartition
+
+/- Compatibility with the original schedule-sensitive verification suite. -/
+namespace MovementRegret.SimultaneousPartition
+export CSC2421.SimultaneousPartition (
+  blockStart blockLength cutAfter
+  blockStart_succ blockStart_le blockStart_mono
+  blockLength_pos blockStart_congr incoming_price_ge_of_not_cut
+  endsBlock blockEnd blockEnd_spec
+  blockEnd_le blockEnd_eq_self blockEnd_succ_of_not_cut
+  lightEnd lightRound lightEnd_eq_true
+  lightRound_at_end lightRound_succ_of_not_cut outgoing_price_lt_length
+  outgoing_price_le_light_cap sourceBlock sourceBlock_card
+  not_cut_inside_source blockEnd_of_mem_source lightRound_of_mem_source
+  sourceBlock_disjoint)
+end MovementRegret.SimultaneousPartition

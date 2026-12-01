@@ -76,12 +76,12 @@ theorem same_energy (T a b : ℕ) (G : ℝ) (hG : 0 < G) (p : ℕ → ℝ) :
   simp only [fragmentEnergy, ends, he, fragment, sourceBlock,
     same_block_start G hG p, rawEnergy]
 
-private theorem grad_norm {G : ℝ} (hG : 0 < G) (g : ℕ → E) {t : ℕ} (h : ‖g t‖ ≤ G) :
+theorem grad_norm {G : ℝ} (hG : 0 < G) (g : ℕ → E) {t : ℕ} (h : ‖g t‖ ≤ G) :
     ‖gradients G g t‖ ≤ 1 := by
   simpa only [gradients, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hG),
     ← div_eq_inv_mul, div_le_one hG] using h
 
-private theorem score_scale (G : ℝ) (hG : 0 < G) (g x u : E) :
+theorem score_scale (G : ℝ) (hG : 0 < G) (g x u : E) :
     ⟪g, d.diameter • x-u⟫ =
       (d.diameter*G)*⟪G⁻¹ • g, x-d.diameter⁻¹ • u⟫ := by
   simp only [inner_sub_right, real_inner_smul_right, real_inner_smul_left]

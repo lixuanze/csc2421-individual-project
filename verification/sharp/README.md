@@ -1,4 +1,4 @@
-# Theorem 4.1, Lemma B.1, and Corollary G.1 in Lean
+# Algorithm 2, Theorem 4.1, Lemma B.1, and Corollary G.1 in Lean
 
 For Theorem 4.1, the final declaration is `CSC2421.SharpTheorem41.sharp_fifth_root`. Its two conclusions, `Achieves` and `Forces`, use the same definition of fresh-start regret. [Statement and proof](SharpTheorem41.lean)
 
@@ -21,10 +21,10 @@ elan toolchain install leanprover/lean4:v4.19.0
 bash verification/sharp/check-sharp.sh "$mathlib_dir"
 ```
 
-For a prepared checkout of the same mathlib revision, run just the final command with its path. The script builds the project dependencies for all three results in a fresh temporary directory, treats warnings as errors, and asks Lean for the transitive axioms of each public theorem in the `Sharp*` and `VarCap*` modules. The permitted axioms are `propext`, `Classical.choice`, and `Quot.sound`. A successful run exits with status zero and ends with
+For a prepared checkout of the same mathlib revision, run just the final command with its path. The script builds the project dependencies for all four results in a fresh temporary directory, treats warnings as errors, and asks Lean for the transitive axioms of each public theorem in the `Sharp*`, `VarCap*` and `AlgoTwo*` modules. The permitted axioms are `propext`, `Classical.choice`, and `Quot.sound`. A successful run exits with status zero and ends with
 
 ```text
-PASS: 72 modules; 305 public supplement theorems.
+PASS: 93 modules; 363 public supplement theorems.
 ```
 
 ## From the paper to Lean
@@ -41,6 +41,16 @@ For Theorem 4.1, each declaration in the table belongs to the `CSC2421` namespac
 | Fresh-start minimax value | [`SharpSeedValue.benchmark`](SharpSeedValue.lean) and [`SharpGameValue.inf_sup_identity`](SharpGameValue.lean) | The benchmark takes the infimum over seed spaces. For each space, the value is the infimum over policies of their worst expected regret over fixed losses and valid supporting feedback. |
 | Upper bound | [`SharpTheorem41.Achieves`](SharpTheorem41.lean) and [`SharpTheoremUpper.upper_bound`](SharpTheoremUpper.lean) | Given an initial feasible point, a compact convex set of diameter $D>0$, a gradient bound $G>0$, nonnegative fees, and bounded supporting subgradients, one deterministic run meets the $C T^{1/5}$ guarantee on every nonempty interval. |
 | Lower bound | [`SharpTheorem41.Forces`](SharpTheorem41.lean) and [`SharpLowerCommon.uniform_lower`](SharpLowerCommon.lean) | For each $T\ge64$ there is one fee schedule on $[-1,1]$. For every randomized causal learner there are a fixed linear loss sign and a fixed interval on which its expected regret exceeds $T^{1/5}/52$ times the benchmark. |
+
+## Announced fees and Algorithm 2
+
+The theorem [`CSC2421.SharpAlgorithmTwo.schedule_sensitive`](SharpAlgorithmTwo.lean) constructs one deterministic run on the announced fees. Its feedback is a bounded supporting gradient at the decision played. The [transcript version](AlgoTwoTranscript.lean) also accepts any observed gradient sequence and requires the supporting inequality only at the decisions actually played. On every nonempty window it bounds regret against the best fixed feasible decision by that window's fresh-start minimax value times a universal constant and the smaller of two factors.
+
+With fees normalized by $G$, the first factor is $\sqrt{\kappa\mathcal L}$, where $\kappa$ is the ratio of one plus the highest internal fee to one plus the lowest and $\mathcal L=1+\log(2T)$. The second is the minimum of $\sqrt{N_\rho}+\mathcal L\sqrt K+\rho/K$ over the paper's cutoffs and group sizes. $N_\rho$ counts block exits above the cutoff. [`choice_le`](AlgoTwoSelection.lean) verifies the minimization, and [`play`](AlgoTwoPolicy.lean) chooses the branch before the first gradient. Ties go to the price-cap branch. The proof uses a fixed mathematical minimizer over a finite set. The sorting implementation and its running time are outside these statements.
+
+- **Price cap.** The learner holds its initial decision if the maximum fee is at least $T$. Otherwise it runs Lemma B.1 with unit gradient caps and that constant movement price. Lean proves a bound linear in the window length as well as the adaptive bound. It uses the lowest *actual* fee to relate their minimum to the energy of the forward-block fragments. [Cap branch](AlgoTwoPrice.lean) · [Fee floor and interval geometry](AlgoTwoPriceGeometry.lean)
+- **Grouped moves.** $W_j$ counts the retained rounds in group $j$. Lemma B.1 receives the sum of their gradients and has outgoing price $2W_{j+1}$. Lean bounds the loss incurred while moving toward the target and the fees paid along the way. Complete groups use the preceding group's outgoing charge. Lean charges the two endpoint groups directly, including the case in which both endpoints lie in the same group. It counts only edges with both endpoints in the interval. [Target charges](AlgoTwoGroupTarget.lean) · [Physical charges](AlgoTwoGroupCharges.lean) · [Partial and ignored blocks](AlgoTwoPartitionScore.lean) · [Grouped bound](AlgoTwoGroupedBound.lean)
+- **Benchmark and uniform bound.** For $S_I=\sum_i |B_i\cap I|^2$, [`scored`](AlgoTwoBenchmark.lean) restores $D,G$ and uses the checked inequality $DG\sqrt{S_I}\le 4\sqrt3\,\mathfrak V_I(0;\lambda)$. The benchmark uses the fees on the actual interval. [`uniform`](SharpAlgorithmTwo.lean) gives the same run the multiplier $O(T^{1/5}(1+\log(2T))^{2/5})$.
 
 ## Varying gradient caps (Lemma B.1)
 
