@@ -18,10 +18,14 @@ import sys
 src, build = map(Path, sys.argv[1:])
 env = dict(os.environ)
 env["LEAN_PATH"] = str(build) + os.pathsep + env.get("LEAN_PATH", "")
-files = {p.stem: p for p in src.glob("*.lean")}
+local = {p.stem: p for p in src.glob("*.lean")}
+# Shared proofs are siblings of sharp on GitHub. The standalone Overleaf supplement
+# places those same files beside this script.
+common = {p.stem: p for p in src.parent.glob("*.lean")}
+files = {**common, **local}
 # This project directory also contains earlier, independent verifications.
 # Select the sharp-theorem modules and precisely their local dependencies.
-roots = [name for name in files if name.startswith("Sharp")]
+roots = [name for name in local if name.startswith("Sharp")]
 needed = set()
 while roots:
     name = roots.pop()
@@ -51,7 +55,7 @@ def run(args):
                           text=True, check=False)
 
 def compile_module(name):
-    result = run(["lean", "-DwarningAsError=true", "-R", str(src), "-o",
+    result = run(["lean", "-DwarningAsError=true", "-R", str(files[name].parent), "-o",
                   str(build / (name + ".olean")), str(files[name])])
     if result.returncode:
         raise RuntimeError(name + "\n" + result.stdout)

@@ -1,10 +1,12 @@
-# Theorem 4.1 in Lean
+# Theorem 4.1 and Corollary G.1 in Lean
 
-The final declaration is `CSC2421.SharpTheorem41.sharp_fifth_root`. Its two conclusions, `Achieves` and `Forces`, use the same definition of fresh-start regret. [Statement and proof](SharpTheorem41.lean)
+For Theorem 4.1, the final declaration is `CSC2421.SharpTheorem41.sharp_fifth_root`. Its two conclusions, `Achieves` and `Forces`, use the same definition of fresh-start regret. [Statement and proof](SharpTheorem41.lean)
 
-## Run the proof
+For Corollary G.1, `CSC2421.SharpNoticeG1.price_notice` constructs the feedback trace of the vector learner and bounds its regret on every interval. `one_fee_notice` proves which fee and feedback histories give the same action. [Statement and proof](SharpNoticeG1.lean)
 
-Use Git, Bash, Python 3, and [Elan](https://github.com/leanprover/elan) with its `lean` and `lake` shims on your path. The dyadic learner uses complete aligned intervals in each bin and parity subsequence of Algorithm 3. The release includes the full proof of Theorem 4.1, operation-count lemmas for its expert updates, and supporting lemmas for the Euclidean price-notice result in Appendix G.
+## Run the proofs
+
+Use Git, Bash, Python 3, and [Elan](https://github.com/leanprover/elan) with its `lean` and `lake` shims on your path. The dyadic learner uses complete aligned intervals in each bin and parity subsequence of Algorithm 3. The release includes the full proof of Theorem 4.1, operation-count lemmas for its expert updates, and the end-to-end proof of the Euclidean price-notice result in Appendix G.
 
 The proof uses Lean **4.19.0** and mathlib **v4.19.0**, commit `c44e0c8ee63ca166450922a373c7409c5d26b00b`. Start in the project repository at the revision linked from Appendix E.
 
@@ -17,15 +19,15 @@ elan toolchain install leanprover/lean4:v4.19.0
 bash verification/sharp/check-sharp.sh "$mathlib_dir"
 ```
 
-For a prepared checkout of the same mathlib revision, run just the final command with its path. The script builds all project dependencies of the theorem in a fresh temporary directory, treats warnings as errors, and asks Lean for the transitive axioms of each public theorem in the `Sharp*` modules. The permitted axioms are `propext`, `Classical.choice`, and `Quot.sound`. A successful run exits with status zero and ends with
+For a prepared checkout of the same mathlib revision, run just the final command with its path. The script builds all project dependencies of both results in a fresh temporary directory, treats warnings as errors, and asks Lean for the transitive axioms of each public theorem in the `Sharp*` modules. The permitted axioms are `propext`, `Classical.choice`, and `Quot.sound`. A successful run exits with status zero and ends with
 
 ```text
-PASS: 40 modules; 173 public supplement theorems.
+PASS: 62 modules; 256 public supplement theorems.
 ```
 
 ## From the paper to Lean
 
-In the table, each declaration belongs to the `CSC2421` namespace. A paper interval $[s,e]$ corresponds to the zero-based, half-open interval `[a,b)` with `a = s-1` and `b = e`.
+For Theorem 4.1, each declaration in the table belongs to the `CSC2421` namespace. A paper interval $[s,e]$ corresponds to the zero-based, half-open interval `[a,b)` with `a = s-1` and `b = e`.
 
 | Paper | Lean | What the definition or proof says |
 | --- | --- | --- |
@@ -38,8 +40,17 @@ In the table, each declaration belongs to the `CSC2421` namespace. A paper inter
 | Upper bound | [`SharpTheorem41.Achieves`](SharpTheorem41.lean) and [`SharpTheoremUpper.upper_bound`](SharpTheoremUpper.lean) | Given an initial feasible point, a compact convex set of diameter $D>0$, a gradient bound $G>0$, nonnegative fees, and bounded supporting subgradients, one deterministic run meets the $C T^{1/5}$ guarantee on every nonempty interval. |
 | Lower bound | [`SharpTheorem41.Forces`](SharpTheorem41.lean) and [`SharpLowerCommon.uniform_lower`](SharpLowerCommon.lean) | For each $T\ge64$ there is one fee schedule on $[-1,1]$. For every randomized causal learner there are a fixed linear loss sign and a fixed interval on which its expected regret exceeds $T^{1/5}/52$ times the benchmark. |
 
-## Euclidean price notice (Corollary G.1)
+## Euclidean fee notice (Corollary G.1)
 
-[`SharpVectorNotice`](SharpVectorNotice.lean) proves three parts of the argument. `delayed_vectors` bounds the cost of delaying vector feedback given the stated queue occupancy and fee bounds. `movement_prefix` proves that the capped auxiliary trajectory pays for each actual move made after a hold. `cheap_window` uses supporting gradients at the decisions actually played and bounds the loss and movement discrepancy on a window with no internal fee above the cap. Appendix G derives the queue and energy estimates, applies the Euclidean auxiliary learner, and combines these statements into the corollary. The end-to-end Lean declaration above covers Theorem 4.1.
+At round $t$, the learner knows the fee for leaving its current decision and the gradients from strictly earlier rounds. Lean numbers the rounds $0,\ldots,N$, so the horizon in the paper is $N+1$. A scoring window is the closed interval $[a,b]$. It includes losses on $a,\ldots,b$ and fees for moves entering $a+1,\ldots,b$. A singleton has zero internal fee maximum and zero energy.
+
+| Step | What Lean checks |
+| --- | --- |
+| Information and feedback | [`one_fee_notice`, `interval_on_feedback`, `price_notice`](SharpNoticeG1.lean) use a single policy fixed before choosing the fees, losses, comparator, or scoring window. The [recursive trace](SharpNoticeOracle.lean) queries the oracle at each played action. The pathwise statement also allows the observed supporting gradients to be chosen adaptively. |
+| Queue and energy | [`threshold_spec`, `queue_sizes`, `gradient_causal`](SharpNoticeQueue.lean) check dyadic rounding, the number waiting at each end of a window, and which observations determine a release. [`delay_comparison`](SharpNoticeQueueTransfer.lean) bounds the effect of using the vectors later. [`internal_energy`](SharpNoticeEnergy.lean) includes vectors released within the window that entered the queue before it began. |
+| Outgoing learner | [`outgoing`](SharpNoticeOutgoing.lean) proves the unit-gradient case of Lemma B.1 needed here. The proof builds the projected accounts, updates and transfers their weights, pays for their movement, and selects the comparison rate for each interval. |
+| Unbounded fees and original units | [`uncap`](SharpNoticeUncap.lean) proves the bound on both affordable windows and windows containing a fee above the cap. [`original_units`](SharpNoticeUnits.lean) restores the decision diameter $D$ and gradient bound $G$. The final coefficient is independent of dimension. |
+
+The normalized queue rounds the entering fee plus the gradient norm plus $(N+1)^{-2}$ up to the least dyadic power. The proof uses explicit upper bounds for the queue size, a finite grid of account rates, and a small initial account weight. These numerical choices give a universal constant in the displayed bound. The formal statement assumes a known horizon, a nonempty compact convex decision set with positive diameter bound, nonnegative fees, and bounded supporting feedback. The outgoing theorem is specialized to normalized gradient bound one throughout the run.
 
 The [earlier all-interval version of the proof](https://github.com/lixuanze/csc2421-individual-project/tree/4762a3e973bbdb685d8d3273a6dee89cbbe2596a/verification/sharp) is available at its original commit.
