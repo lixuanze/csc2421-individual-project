@@ -1,8 +1,10 @@
-# Theorem 4.1 and Corollary G.1 in Lean
+# Theorem 4.1, Lemma B.1, and Corollary G.1 in Lean
 
 For Theorem 4.1, the final declaration is `CSC2421.SharpTheorem41.sharp_fifth_root`. Its two conclusions, `Achieves` and `Forces`, use the same definition of fresh-start regret. [Statement and proof](SharpTheorem41.lean)
 
 For Corollary G.1, `CSC2421.SharpNoticeG1.price_notice` constructs the feedback trace of the vector learner and bounds its regret on every interval. `one_fee_notice` proves which fee and feedback histories give the same action. [Statement and proof](SharpNoticeG1.lean)
+
+For Lemma B.1, `CSC2421.SharpLemmaB1.variable_outgoing` proves the interval bound with varying gradient caps. The declaration `causal` specifies which announcements are available at each decision. [Statement and proof](SharpLemmaB1.lean)
 
 ## Run the proofs
 
@@ -19,10 +21,10 @@ elan toolchain install leanprover/lean4:v4.19.0
 bash verification/sharp/check-sharp.sh "$mathlib_dir"
 ```
 
-For a prepared checkout of the same mathlib revision, run just the final command with its path. The script builds all project dependencies of both results in a fresh temporary directory, treats warnings as errors, and asks Lean for the transitive axioms of each public theorem in the `Sharp*` modules. The permitted axioms are `propext`, `Classical.choice`, and `Quot.sound`. A successful run exits with status zero and ends with
+For a prepared checkout of the same mathlib revision, run just the final command with its path. The script builds the project dependencies for all three results in a fresh temporary directory, treats warnings as errors, and asks Lean for the transitive axioms of each public theorem in the `Sharp*` and `VarCap*` modules. The permitted axioms are `propext`, `Classical.choice`, and `Quot.sound`. A successful run exits with status zero and ends with
 
 ```text
-PASS: 62 modules; 256 public supplement theorems.
+PASS: 72 modules; 305 public supplement theorems.
 ```
 
 ## From the paper to Lean
@@ -40,6 +42,15 @@ For Theorem 4.1, each declaration in the table belongs to the `CSC2421` namespac
 | Upper bound | [`SharpTheorem41.Achieves`](SharpTheorem41.lean) and [`SharpTheoremUpper.upper_bound`](SharpTheoremUpper.lean) | Given an initial feasible point, a compact convex set of diameter $D>0$, a gradient bound $G>0$, nonnegative fees, and bounded supporting subgradients, one deterministic run meets the $C T^{1/5}$ guarantee on every nonempty interval. |
 | Lower bound | [`SharpTheorem41.Forces`](SharpTheorem41.lean) and [`SharpLowerCommon.uniform_lower`](SharpLowerCommon.lean) | For each $T\ge64$ there is one fee schedule on $[-1,1]$. For every randomized causal learner there are a fixed linear loss sign and a fixed interval on which its expected regret exceeds $T^{1/5}/52$ times the benchmark. |
 
+## Varying gradient caps (Lemma B.1)
+
+On round $t$ the learner sees the cap $H_t$ and the outgoing price $\mu_{t+1}$ before it chooses $z_t$. It then observes $g_t$, with $\lVert g_t\rVert\le H_t$. The horizon bound $T$ is known. Only the $N\le T$ scored rounds have assumptions on the data.
+
+- [The learner](VarCapBase.lean) starts projected-gradient accounts at eligible rates and transfers an account's weight to the seed when it retires. The [weight proof](VarCapBaseWeights.lean) uses eligibility for accounts with positive weight. The [movement proof](VarCapMotion.lean) pays for the change in the actual mixture, including retirements and new accounts.
+- [The comparison proof](VarCapCompare.lean) tracks the account born at the start of the interval through its final weight update. [Rate selection](VarCapTune.lean) and [the local maximum](VarCapInterval.lean) give $A_J=\max_{t\in J}(H_t+\mu_{t+1})$ and $V_J=\sum_{t\in J}(\lVert g_t\rVert^2+\mu_{t+1}\lVert g_t\rVert)$. The energy uses the gradients actually observed.
+- [The final theorem](SharpLemmaB1.lean) bounds the sum of linear regret and outgoing movement charges by $17000(LA_J+\sqrt{LV_J}+1)$, simultaneously for all nonempty intervals and fixed feasible comparators. Lean also proves $1\le L\le (150/\log 2)(1+\log(2T))$. The proof chooses explicit dyadic rates and a smaller initial account weight than the one displayed in Appendix B.
+- [The finite-round protocol](VarCapProtocol.lean) includes the price of the last move, even when it is positive. The terminal prediction is the updated mixture, with no new accounts or retirements. The proof of causality allows caps and outgoing prices through the current round and gradients from strictly earlier rounds. [Runs that end at different times](VarCapStopping.lean) make the same decision on each common round given the same announcements and past gradients.
+
 ## Euclidean fee notice (Corollary G.1)
 
 At round $t$, the learner knows the fee for leaving its current decision and the gradients from strictly earlier rounds. Lean numbers the rounds $0,\ldots,N$, so the horizon in the paper is $N+1$. A scoring window is the closed interval $[a,b]$. It includes losses on $a,\ldots,b$ and fees for moves entering $a+1,\ldots,b$. A singleton has zero internal fee maximum and zero energy.
@@ -51,6 +62,6 @@ At round $t$, the learner knows the fee for leaving its current decision and the
 | Outgoing learner | [`outgoing`](SharpNoticeOutgoing.lean) proves the unit-gradient case of Lemma B.1 needed here. The proof builds the projected accounts, updates and transfers their weights, pays for their movement, and selects the comparison rate for each interval. |
 | Unbounded fees and original units | [`uncap`](SharpNoticeUncap.lean) proves the bound on both affordable windows and windows containing a fee above the cap. [`original_units`](SharpNoticeUnits.lean) restores the decision diameter $D$ and gradient bound $G$. The final coefficient is independent of dimension. |
 
-The normalized queue rounds the entering fee plus the gradient norm plus $(N+1)^{-2}$ up to the least dyadic power. The proof uses explicit upper bounds for the queue size, a finite grid of account rates, and a small initial account weight. These numerical choices give a universal constant in the displayed bound. The formal statement assumes a known horizon, a nonempty compact convex decision set with positive diameter bound, nonnegative fees, and bounded supporting feedback. The outgoing theorem is specialized to normalized gradient bound one throughout the run.
+The normalized queue rounds the entering fee plus the gradient norm plus $(N+1)^{-2}$ up to the least dyadic power. The proof uses explicit upper bounds for the queue size, a finite grid of account rates, and a small initial account weight. These numerical choices give a universal constant in the displayed bound. The formal statement assumes a known horizon, a nonempty compact convex decision set with positive diameter bound, nonnegative fees, and bounded supporting feedback. Corollary G.1 uses the unit-cap learner throughout its run. The proof of Lemma B.1 above also covers changing caps.
 
 The [earlier all-interval version of the proof](https://github.com/lixuanze/csc2421-individual-project/tree/4762a3e973bbdb685d8d3273a6dee89cbbe2596a/verification/sharp) is available at its original commit.

@@ -24,8 +24,8 @@ local = {p.stem: p for p in src.glob("*.lean")}
 common = {p.stem: p for p in src.parent.glob("*.lean")}
 files = {**common, **local}
 # This project directory also contains earlier, independent verifications.
-# Select the sharp-theorem modules and precisely their local dependencies.
-roots = [name for name in local if name.startswith("Sharp")]
+# Select the supplement modules and their local dependencies.
+roots = [name for name in local if name.startswith(("Sharp", "VarCap"))]
 needed = set()
 while roots:
     name = roots.pop()
@@ -41,12 +41,12 @@ audited = []
 for name, path in sorted(files.items()):
     source = path.read_text()
     imports[name] = names.intersection(re.findall(r"^import\s+(\w+)", source, re.M))
-    if name.startswith("Sharp"):
+    if name.startswith(("Sharp", "VarCap")):
         # Each supplement module has a single namespace. Audit each explicitly named
         # public theorem, as well as the transitive axioms Lean reports for its proof.
         namespace, = re.findall(r"^namespace\s+([\w.]+)\s*$", source, re.M)
         audited.extend(namespace + "." + decl for decl in re.findall(
-            r"^(?:theorem|lemma)\s+([\w']+)", source, re.M))
+            r"^(?:@\[[^\n]*?\]\s*)*(?:theorem|lemma)\s+([\w']+)", source, re.M))
 if len(audited) != len(set(audited)) or not audited:
     raise RuntimeError("Empty or ambiguous theorem inventory")
 
