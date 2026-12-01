@@ -7,7 +7,7 @@ I started with a question about memory. If today's loss depends only on today's 
 ## Two results to start with
 
 - **Start on a given day.** The learner can wait through expensive transitions and use the gradients collected during that time to decide how far to move. The fees divide the interval into blocks. If their lengths are $L_1,\ldots,L_k$, the best possible worst-case regret against one fixed decision is of order $DG\sqrt{\sum_j L_j^2}$. Here $D$ is the diameter of the decision set and $G$ bounds the gradient norm. Algorithm 1 attains this rate as fees arrive. Two seven-day schedules with the same total fee give different regret scales. [Round 05](rounds/round_05/README.md)
-- **Start once and score every interval.** Now the learner knows the fees for the whole run in advance, and still sees losses only after acting. Compare its regret on each interval with the guarantee it could obtain by starting fresh there. Algorithm 2 stays within $O(T^{1/5}\log^{2/5}(2T))$ times that benchmark on every interval. Some schedules force a factor of $\Omega(T^{1/5})$ on one interval. The upper and lower bounds agree on the power of $T$. [Round 07](rounds/round_07/README.md)
+- **Start once and score every interval.** Now the learner knows the fees for the whole run in advance, and still sees losses only after acting. Compare its regret on each interval with the guarantee it could obtain by starting fresh there. Algorithm 3 guarantees a factor of $O(T^{1/5})$ on every interval. For every $T\ge 64$, some announced schedule forces any randomized learner to incur a factor of at least $T^{1/5}/52$ on one interval. [Theorem 4.1 and its Lean proof](verification/sharp/README.md) · [Earlier Algorithm 2 bound](rounds/round_07/README.md)
 
 ## How the project developed
 
@@ -56,4 +56,12 @@ python3 rounds/round_05/check_example.py
 
 Each row gives the block lengths followed by the sum of their squares. Both schedules cost 21 in total per unit if one moves one unit at every transition. The first allows a free move into day 3, the second into day 5. With $D=G=1$, the theorem uses the square root of the last number as the regret scale.
 
-For the proof artifact, start with the [Lean verification round](rounds/round_10/README.md) and the [module and build guide](verification/README.md).
+## Check Theorem 4.1 in Lean
+
+From the repository root, with Lean 4.19.0 and a built mathlib checkout at `c44e0c8ee63ca166450922a373c7409c5d26b00b`, run
+
+```sh
+bash verification/sharp/check-sharp.sh /path/to/mathlib4
+```
+
+The last line should read `PASS: 37 modules; 158 public supplement theorems.` The [setup and model correspondence](verification/sharp/README.md) gives the commands for a fresh installation and matches the paper's assumptions to the Lean definitions. The [earlier proof guide](verification/README.md) covers the other results and the original Algorithm 2.

@@ -1,5 +1,7 @@
 # Lean artifact for Minimax Regret for Online Convex Optimization with Time-Varying Movement Costs
 
+The full proof of the sharp Theorem 4.1 for Algorithm 3 has its own [source, build command, and theorem map](sharp/README.md). The 33-module check below covers the earlier results, including the logarithmic fifth-root bound for Algorithm 2.
+
 ## Fresh setup and verification
 
 The artifact uses Lean **4.19.0** and the mathlib **v4.19.0** tag at commit
@@ -70,7 +72,7 @@ The paper proves existence of the thresholds, the projected-gradient telescope
 for a moving comparator, and the consecutive grouping of signed blocks that
 converts the path budget into a minimax lower bound.
 
-### Theorem 4.1 (`thm:simultaneous`), simultaneous factor
+### Earlier simultaneous factor for Algorithm 2
 
 | Component | Audited declarations and scope |
 | --- | --- |
